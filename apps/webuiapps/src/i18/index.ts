@@ -56,9 +56,13 @@ export const normalizeLang = (locale: string): string => {
 
 export const initI18n = (options?: I18nOptions) => {
   const { fallbackLng, resources } = getResources();
+  const browserLang =
+    typeof navigator !== 'undefined' && navigator.language
+      ? normalizeLang(navigator.language)
+      : fallbackLng;
 
   const mergedOptions = {
-    lng: fallbackLng,
+    lng: browserLang,
     fallbackLng,
     interpolation: {
       escapeValue: false, // Do not escape interpolation placeholders
