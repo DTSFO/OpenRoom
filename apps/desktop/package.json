@@ -1,0 +1,42 @@
+{
+  "name": "@openroom/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OpenRoom desktop application with Electron packaging and GitHub update support.",
+  "license": "MIT",
+  "author": "MiniMax",
+  "main": "dist/main.js",
+  "openroomDesktop": {
+    "source": {
+      "owner": "MiniMax-AI",
+      "repo": "OpenRoom",
+      "branch": "main"
+    },
+    "release": {
+      "owner": "DTSFO",
+      "repo": "OpenRoom",
+      "branch": "main"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev:build": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "start": "electron .",
+    "pack:dir": "pnpm run build && electron-builder --config electron-builder.config.cjs --dir",
+    "dist:win": "pnpm run build && electron-builder --config electron-builder.config.cjs --win nsis",
+    "dist:portable": "pnpm run build && electron-builder --config electron-builder.config.cjs --win portable",
+    "dist:publish": "pnpm run build && electron-builder --config electron-builder.config.cjs --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.3",
+    "express": "5.2.1",
+    "iconv-lite": "0.7.2",
+    "is-promise": "4.0.0",
+    "mime-db": "1.54.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "electron": "41.0.3",
+    "electron-builder": "26.8.1"
+  }
+}

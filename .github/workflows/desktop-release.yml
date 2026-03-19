@@ -1,0 +1,39 @@
+name: Desktop Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and publish desktop release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROOM_SOURCE_OWNER: MiniMax-AI
+          OPENROOM_SOURCE_REPO: OpenRoom
+          OPENROOM_SOURCE_BRANCH: main
+          OPENROOM_RELEASE_OWNER: ${{ github.repository_owner }}
+          OPENROOM_RELEASE_REPO: ${{ github.event.repository.name }}
+          OPENROOM_RELEASE_BRANCH: main
+        run: pnpm desktop:publish

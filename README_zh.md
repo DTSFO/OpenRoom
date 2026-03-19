@@ -83,6 +83,109 @@ pnpm dev
 >
 > 这个聊天面板用来**使用**已有的应用。想要**创建**新应用？请看下方的 [Vibe 工作流](#用一句话创造新应用) —— 那是在 Claude Code CLI 中运行的。
 
+## 桌面版
+
+仓库现在已经包含 Electron 桌面封装，默认界面为中文，并内置本地数据与代理服务，不再依赖 Vite 开发服务器里的 `/api/*` 中间件。
+
+### 桌面开发
+
+```bash
+pnpm desktop:dev
+```
+
+这会同时启动：
+
+- `apps/webuiapps` 的 Vite 开发服务器
+- `apps/desktop` 的 Electron 主进程编译监听
+- Electron 桌面窗口
+
+### 构建 Windows 桌面版
+
+```bash
+pnpm desktop:dist
+```
+
+产物输出到：
+
+```text
+release/desktop/
+├── OpenRoom Desktop Setup 0.1.0.exe
+├── OpenRoom Desktop Setup 0.1.0.exe.blockmap
+├── OpenRoom Desktop 0.1.0.exe
+└── win-unpacked/
+```
+
+如果只想生成未安装版目录：
+
+```bash
+pnpm desktop:pack
+```
+
+如果还需要单独导出便携版：
+
+```bash
+pnpm desktop:portable
+```
+
+### 桌面版更新机制
+
+桌面版已经接入两类更新能力：
+
+- 启动后自动检查 GitHub 是否有新桌面版本
+- 在菜单 `帮助 -> 检查更新` 手动检查更新
+
+工作方式如下：
+
+- 已打包安装版会优先走 `electron-updater`，从 GitHub Releases 自动下载并安装新版本
+- 开发模式下不会执行安装包更新，但会读取 GitHub 最新版本信息并允许直接打开仓库页面
+- 如果 GitHub 只有源码更新、还没有对应的桌面安装包 Release，菜单里也会提示你当前版本和 GitHub 最新信息
+- 自动更新默认针对安装包版本，便携版不作为主更新通道
+
+### 更新源配置
+
+默认更新源与源码仓库都是：
+
+```text
+MiniMax-AI/OpenRoom
+```
+
+构建时可以通过环境变量覆盖：
+
+```bash
+OPENROOM_SOURCE_OWNER=MiniMax-AI
+OPENROOM_SOURCE_REPO=OpenRoom
+OPENROOM_SOURCE_BRANCH=main
+OPENROOM_RELEASE_OWNER=MiniMax-AI
+OPENROOM_RELEASE_REPO=OpenRoom
+pnpm desktop:dist
+```
+
+桌面版现在会把更新源配置写进安装包自身的 `package.json` 元数据中，因此安装后的程序不依赖运行时环境变量。
+
+### GitHub Release 自动发布
+
+仓库新增了桌面版发布工作流：
+
+```text
+.github/workflows/desktop-release.yml
+```
+
+发布方式：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+工作流会在 Windows Runner 上：
+
+- 构建 Web UI
+- 生成桌面安装包
+- 生成自动更新需要的元数据
+- 发布到当前仓库对应的 GitHub Release
+
+如果你在 fork 仓库中运行这个工作流，默认会自动把更新发布到你的 fork，而不是上游仓库。
+
 ## 用一句话创造新应用
 
 这才是最有意思的部分。通过 **Vibe 工作流**，你只需要描述想要什么，就能生成一个完整的、可以直接使用的应用。不用写模板代码、不用搭脚手架 —— [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 会处理一切。
@@ -177,6 +280,9 @@ pages/MusicApp/
 |------|------|
 | `pnpm dev` | 启动开发服务器 → `http://localhost:3000` |
 | `pnpm build` | 生产构建 |
+| `pnpm desktop:dev` | 启动 Electron 桌面开发模式 |
+| `pnpm desktop:pack` | 生成 `win-unpacked` 桌面目录 |
+| `pnpm desktop:dist` | 生成 Windows 安装包与便携版 |
 | `pnpm run lint` | Lint + 自动修复 |
 | `pnpm run pretty` | Prettier 格式化 |
 | `pnpm clean` | 清除构建产物 |
