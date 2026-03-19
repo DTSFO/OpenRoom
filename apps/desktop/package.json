@@ -1,7 +1,7 @@
 {
   "name": "@openroom/desktop",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenRoom desktop application with Electron packaging and GitHub update support.",
   "license": "MIT",
   "author": "MiniMax",
