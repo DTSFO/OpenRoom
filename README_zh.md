@@ -186,6 +186,26 @@ git push origin v0.1.0
 
 如果你在 fork 仓库中运行这个工作流，默认会自动把更新发布到你的 fork，而不是上游仓库。
 
+### 跟随官方仓库自动更新
+
+如果你希望“官方仓库一更新，你自己的桌面安装包也自动更新”，仓库里现在还提供了一个上游同步工作流：
+
+```text
+.github/workflows/sync-upstream.yml
+```
+
+工作方式如下：
+
+- 每 15 分钟检查一次 `MiniMax-AI/OpenRoom:main`
+- 如果官方主分支有新提交，就自动把上游变更合并进你的 fork `main`
+- 自动递增 `apps/desktop/package.json` 中的桌面版本号
+- 自动创建新的 `v*` tag
+- 自动触发 `Desktop Release` 工作流生成新的安装包与 `latest.yml`
+
+这样桌面端仍然从你的 fork GitHub Releases 拉取更新，但 release 会由官方仓库更新自动驱动。
+
+如果你不想等定时任务，也可以在 GitHub Actions 页面手动运行 `Sync Upstream` 工作流立即同步。
+
 ## 用一句话创造新应用
 
 这才是最有意思的部分。通过 **Vibe 工作流**，你只需要描述想要什么，就能生成一个完整的、可以直接使用的应用。不用写模板代码、不用搭脚手架 —— [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 会处理一切。
