@@ -76,19 +76,21 @@ export function configureAutoUpdater(mainWindow: BrowserWindow) {
       const detail = latest
         ? `更新源: ${formatRepo(RELEASE_REPO)}\nGitHub 最新版本: ${formatLatestVersion(latest.version, latest.publishedAt)}\n当前版本: ${app.getVersion()}`
         : `当前版本 ${app.getVersion()} 已是最新版本。`;
-      await dialog.showMessageBox(mainWindow, {
-        type: 'info',
-        title: '检查更新',
-        message: '没有可安装的新桌面版本。',
-        detail,
-        buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
-        cancelId: latest ? 1 : 0,
-        defaultId: 0,
-      }).then(({ response }) => {
-        if (latest && response === 0) {
-          void shell.openExternal(latest.url);
-        }
-      });
+      await dialog
+        .showMessageBox(mainWindow, {
+          type: 'info',
+          title: '检查更新',
+          message: '没有可安装的新桌面版本。',
+          detail,
+          buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
+          cancelId: latest ? 1 : 0,
+          defaultId: 0,
+        })
+        .then(({ response }) => {
+          if (latest && response === 0) {
+            void shell.openExternal(latest.url);
+          }
+        });
     } catch (error) {
       await dialog.showMessageBox(mainWindow, {
         type: 'error',
@@ -105,26 +107,28 @@ export function configureAutoUpdater(mainWindow: BrowserWindow) {
     mainWindow.setProgressBar(-1);
     const latest = await fetchLatestGitHubUpdate(RELEASE_REPO).catch(() => null);
     const detailLines = [
-      error == null ? '未知错误' : error.message,
+      error === null || error === undefined ? '未知错误' : error.message,
       latest
         ? `GitHub 最新版本: ${formatLatestVersion(latest.version, latest.publishedAt)}`
         : '未读取到 GitHub 最新版本信息。',
       `更新源: ${formatRepo(RELEASE_REPO)}`,
       `当前桌面版本: ${app.getVersion()}`,
     ];
-    await dialog.showMessageBox(mainWindow, {
-      type: 'error',
-      title: '更新失败',
-      message: '自动更新检查未成功完成。',
-      detail: detailLines.join('\n'),
-      buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
-      cancelId: latest ? 1 : 0,
-      defaultId: 0,
-    }).then(({ response }) => {
-      if (latest && response === 0) {
-        void shell.openExternal(latest.url);
-      }
-    });
+    await dialog
+      .showMessageBox(mainWindow, {
+        type: 'error',
+        title: '更新失败',
+        message: '自动更新检查未成功完成。',
+        detail: detailLines.join('\n'),
+        buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
+        cancelId: latest ? 1 : 0,
+        defaultId: 0,
+      })
+      .then(({ response }) => {
+        if (latest && response === 0) {
+          void shell.openExternal(latest.url);
+        }
+      });
 
     if (!wasManual) {
       return;
@@ -156,21 +160,23 @@ export async function checkForUpdates(mainWindow: BrowserWindow, manual = false)
   if (!app.isPackaged) {
     try {
       const latest = await fetchLatestGitHubUpdate(RELEASE_REPO);
-      await dialog.showMessageBox(mainWindow, {
-        type: 'info',
-        title: '开发模式检查更新',
-        message: '当前运行的是开发模式，不执行安装包自动更新。',
-        detail: latest
-          ? `更新源: ${formatRepo(RELEASE_REPO)}\nGitHub 最新版本: ${formatLatestVersion(latest.version, latest.publishedAt)}\n当前版本: ${app.getVersion()}`
-          : `更新源: ${formatRepo(RELEASE_REPO)}\n当前版本: ${app.getVersion()}\n未读取到 GitHub 最新版本信息。`,
-        buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
-        cancelId: latest ? 1 : 0,
-        defaultId: 0,
-      }).then(({ response }) => {
-        if (latest && response === 0) {
-          void shell.openExternal(latest.url);
-        }
-      });
+      await dialog
+        .showMessageBox(mainWindow, {
+          type: 'info',
+          title: '开发模式检查更新',
+          message: '当前运行的是开发模式，不执行安装包自动更新。',
+          detail: latest
+            ? `更新源: ${formatRepo(RELEASE_REPO)}\nGitHub 最新版本: ${formatLatestVersion(latest.version, latest.publishedAt)}\n当前版本: ${app.getVersion()}`
+            : `更新源: ${formatRepo(RELEASE_REPO)}\n当前版本: ${app.getVersion()}\n未读取到 GitHub 最新版本信息。`,
+          buttons: latest ? ['打开 GitHub', '关闭'] : ['关闭'],
+          cancelId: latest ? 1 : 0,
+          defaultId: 0,
+        })
+        .then(({ response }) => {
+          if (latest && response === 0) {
+            void shell.openExternal(latest.url);
+          }
+        });
     } finally {
       checkingManually = false;
     }
